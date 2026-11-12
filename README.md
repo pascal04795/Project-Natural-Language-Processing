@@ -35,20 +35,51 @@ Join: ticker and the first market open after publication.
 
 We build on [MLTradingBot](https://github.com/nicknochnack/MLTradingBot) by Nick Renotte (MIT licence): Alpaca news, FinBERT, the long/short idea. Its Lumibot backtest is replaced by our own, because it cannot hold every trade for a fixed period and because all methods must get identical trades. A local copy of the repo is kept in `MLTradingBot-main/` for reference and is not versioned.
 
-## How to run (notebook)
+## Setup after cloning
 
-1. `python -m venv .venv`, install PyTorch for the machine and `pip install -r requirements.txt` (see the comments in requirements.txt).
-2. Copy `.env.example` to `.env` and enter the keys of a free Alpaca paper-trading account.
-3. Scripts in `analysis/`, in this order (`.venv/Scripts/python analysis/<script>`):
-   - `01_universe.py` – Nasdaq-100 tickers and company names → `analysis/nasdaq100.csv`
-   - `02_download_prices.py` – daily prices, Nov 2023 – Nov 2026, plus QQQ and SPY
-   - `03_download_news_alpaca.py [--test]` – all headlines; `--test` only checks how far back the history goes
-   - `04_prepare_events.py` – relevance filter (headline names the company) and entry day of every trade
-   - `05_eval_phrasebank.py [--llm qwen3.5:9b]` – accuracy of every method on the Financial PhraseBank
-   - `06_classify.py [--methods ...]` – labels every headline with each method (cached, resumable)
-   - `07_backtest.py` – 3/5/10-day holding periods, baselines, one-day-later robustness check
-   - `08_goldset.py make|score` – own gold set and Cohen's kappa
-4. Data lands in `data/` (not versioned), results in `results/`.
+The data is not in git (`data/` is ignored); each of us downloads it once. Period, universe and gold set are fixed in the repo, so we both get the same data.
+
+1. Create the environment (Windows, Python 3.13):
+   ```
+   python -m venv .venv
+   .venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+   .venv\Scripts\python -m pip install -r requirements.txt
+   ```
+   With an NVIDIA GPU use the CUDA build of PyTorch instead (see requirements.txt).
+2. Copy `.env.example` to `.env` and enter the keys of your own free Alpaca account (alpaca.markets, paper trading → API keys). `.env` stays local.
+3. Download and prepare the data (about 25 minutes, mostly the news download):
+   ```
+   .venv\Scripts\python analysis\00_download_phrasebank.py
+   .venv\Scripts\python analysis\02_download_prices.py
+   .venv\Scripts\python analysis\03_download_news_alpaca.py
+   .venv\Scripts\python analysis\04_prepare_events.py
+   ```
+4. Run the methods and the backtest:
+   ```
+   .venv\Scripts\python analysis\05_eval_phrasebank.py
+   .venv\Scripts\python analysis\06_classify.py
+   .venv\Scripts\python analysis\07_backtest.py
+   ```
+
+### What the scripts do
+
+| Script | Purpose |
+|---|---|
+| `00_download_phrasebank.py` | Financial PhraseBank → `data/raw/phrasebank/` |
+| `01_universe.py` | Nasdaq-100 list from Wikipedia → `analysis/nasdaq100.csv`. **Already done (12 Nov 2026) and committed; do not rerun**, the index changes over time |
+| `02_download_prices.py` | daily prices, Nov 2023 – Nov 2026, plus QQQ and SPY |
+| `03_download_news_alpaca.py [--test]` | all headlines; `--test` only checks how far back the history goes; restartable |
+| `04_prepare_events.py` | relevance filter (headline names the company) and entry day of every trade |
+| `05_eval_phrasebank.py [--llm qwen3.5:9b]` | accuracy of every method on the Financial PhraseBank |
+| `06_classify.py [--methods ...]` | labels every headline with each method (cached, resumable); default: the fast methods vader, lm, nb |
+| `07_backtest.py` | 3/5/10-day holding periods, baselines, one-day-later robustness check |
+| `08_goldset.py score` | agreement on our gold set (Cohen's kappa) and every method against it. The sample in `goldset/` is drawn already: **do not run `make` again** |
+
+Settings shared by all scripts (period, horizons, benchmarks) are in `analysis/common.py`. Results land in `results/` (versioned), everything else in `data/` (not versioned).
+
+### Gold set
+
+Each of us fills the column `label` (positive / neutral / negative) in our own file, `goldset/labels_person1.csv` or `goldset/labels_person2.csv`, without looking at the other file or at the model outputs. Question: would an investor in this stock read the headline as good, bad or neither? Then `08_goldset.py score`.
 
 ## GPU
 
