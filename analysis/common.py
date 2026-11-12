@@ -6,6 +6,9 @@ DATA = ROOT / "data"
 RAW = DATA / "raw"
 INTERIM = DATA / "interim"
 UNIVERSE_FILE = ROOT / "analysis" / "nasdaq100.csv"
+# data/ is not in git, so a fresh clone has none of these folders yet.
+for _d in (RAW, INTERIM, ROOT / "results"):
+    _d.mkdir(parents=True, exist_ok=True)
 
 # Backtest period: the latest three years. Prices run a few weeks past the last
 # news day so that the 10-day horizon can be closed.
