@@ -1,0 +1,9 @@
+method,subset,n,accuracy,macro_f1,seconds
+lexicon: VADER,all,968,0.537,0.493,0.1
+lexicon: VADER,all agree,459,0.551,0.488,0.1
+lexicon: Loughran-McDonald,all,968,0.579,0.469,4.4
+lexicon: Loughran-McDonald,all agree,459,0.606,0.468,4.4
+trained: Naive Bayes (TF-IDF),all,968,0.736,0.667,0.0
+trained: Naive Bayes (TF-IDF),all agree,459,0.874,0.833,0.0
+trained: FinBERT (saw PhraseBank in training),all,968,0.875,0.867,384.5
+trained: FinBERT (saw PhraseBank in training),all agree,459,0.965,0.952,384.5

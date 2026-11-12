@@ -1,0 +1,10 @@
+articles (unique ids): 109,549, 2023-11-01 .. 2026-11-12
+stocks per article: median 1, share with more than 5: 15.1%
+(article, stock) pairs in the universe: 174,473
+headline names the stock: 54.1%
+repeated headlines dropped: 9,823
+publication time (New York): market hours 46%, before open 38%, after close 16%
+weekend or holiday publications: 4.3%
+events saved: 84,301 for 101 stocks
+events per stock: median 435, min 7 (IDXX), max 7415 (TSLA)
+per year: 2023: 4,290, 2024: 27,036, 2025: 25,020, 2026: 27,955

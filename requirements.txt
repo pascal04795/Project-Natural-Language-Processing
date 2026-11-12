@@ -1,0 +1,18 @@
+# Install PyTorch first, matching the machine:
+#   without NVIDIA GPU:   pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   with NVIDIA GPU:      pip install torch --index-url https://download.pytorch.org/whl/cu128
+# (RTX 50xx cards need CUDA 12.8 or newer; the old torch 2.2 pinned by MLTradingBot does not run on them.)
+# Then: pip install -r requirements.txt
+# The LLM runs through Ollama (https://ollama.com), installed separately: ollama pull qwen3.5:9b
+pandas
+pyarrow
+yfinance
+lxml
+requests
+python-dotenv
+matplotlib
+scikit-learn
+vaderSentiment
+pysentiment2
+transformers
+torch
