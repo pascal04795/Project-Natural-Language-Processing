@@ -81,6 +81,13 @@ Settings shared by all scripts (period, horizons, benchmarks) are in `analysis/c
 
 Each of us fills the column `label` (positive / neutral / negative) in our own file, `goldset/labels_person1.csv` or `goldset/labels_person2.csv`, without looking at the other file or at the model outputs. Question: would an investor in this stock read the headline as good, bad or neither? Then `08_goldset.py score`.
 
+Labelling rules we agreed on:
+- Analyst notes ("... Raises/Lowers Price Target to $X"): raised price target = positive, lowered = negative, whatever the rating.
+- Always judge from the point of view of the stock in the `ticker` column, even if the headline is mainly about another company.
+- Market round-ups, previews, transcripts and "what's going on" headlines without a direction = neutral.
+
+Push your labelled file only after both of us are done, so neither sees the other's labels.
+
 ## GPU
 
 FinBERT and the LLM are slow without a GPU. `06_classify.py` and `05_eval_phrasebank.py` use CUDA automatically when PyTorch finds it; the LLM needs a running [Ollama](https://ollama.com) with `ollama pull qwen3.5:9b`. Install the CUDA build of PyTorch as described in requirements.txt. Classification is cached in `data/interim/predictions/`, so a long run can be interrupted and resumed.
