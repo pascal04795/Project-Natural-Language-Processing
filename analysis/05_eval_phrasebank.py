@@ -3,7 +3,8 @@
 Run:  .venv/Scripts/python analysis/05_eval_phrasebank.py [--llm MODEL ...]
 Without --llm only the lexicons, Naive Bayes and FinBERT run (no Ollama needed).
 With --llm qwen3.5:9b (several models possible) the LLM runs zero-shot and
-few-shot as well; Ollama must be running.
+few-shot as well; Ollama must be running. --batch N puts N sentences into one
+request (default 20, as in 06_classify.py); --batch 1 asks for each sentence on its own.
 
 Split: Sentences_50Agree (4,846 sentences, label = majority of the annotators),
 80 % train / 20 % test, stratified, seed 42. Naive Bayes trains on the train part,
@@ -28,6 +29,7 @@ from common import INTERIM, ROOT, few_shot_examples, load_phrasebank
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--llm", nargs="*", default=[], help="Ollama model names")
+    ap.add_argument("--batch", type=int, default=20, help="texts per LLM request")
     args = ap.parse_args()
 
     data = load_phrasebank()
@@ -45,9 +47,11 @@ def main() -> None:
         "trained: FinBERT (saw PhraseBank in training)": S.finbert,
     }
     examples = few_shot_examples(train)
+    b = args.batch
+    per = f"{b} per request" if b > 1 else "one per request"
     for m in args.llm:
-        methods[f"LLM: {m} zero-shot"] = lambda t, m=m: S.llm(t, model=m)
-        methods[f"LLM: {m} few-shot"] = lambda t, m=m: S.llm(t, model=m, examples=examples)
+        methods[f"LLM: {m} zero-shot, {per}"] = lambda t, m=m: S.llm(t, model=m, batch=b)
+        methods[f"LLM: {m} few-shot, {per}"] = lambda t, m=m: S.llm(t, model=m, examples=examples, batch=b)
 
     preds, rows = {}, []
     for name, fn in methods.items():

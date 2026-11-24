@@ -7,9 +7,9 @@
 """
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
 import json
 import os
+import random
 
 import numpy as np
 
@@ -107,28 +107,81 @@ def _messages(text: str, ticker: str | None, examples: list[tuple[str, str]]) ->
     return msgs
 
 
+SYSTEM_BATCH = ("You are a financial analyst. You get a numbered list of financial news texts. "
+                "Classify the sentiment of each text on its own, from the point of view of an "
+                "investor in the company it is about (given in brackets, if known): "
+                "positive (likely to raise the share price), negative (likely to lower it) "
+                "or neutral (no clear effect, or only facts without an opinion). "
+                'Answer only with JSON: {"labels": [...]}, exactly one label per text, in the same order.')
+
+
+def _numbered(texts: list[str], tickers: list[str | None]) -> str:
+    return "\n".join(f"{i}. " + (f"[{tk}] " if tk else "") + " ".join(t.split())
+                     for i, (t, tk) in enumerate(zip(texts, tickers), 1))
+
+
+def _batch_messages(texts: list[str], tickers: list[str | None],
+                    examples: list[tuple[str, str]]) -> list[dict]:
+    msgs = [{"role": "system", "content": SYSTEM_BATCH}]
+    if examples:  # few-shot: one solved list as a demonstration, shuffled so the order says nothing
+        ex = list(examples)
+        random.Random(0).shuffle(ex)
+        msgs += [{"role": "user", "content": _numbered([t for t, _ in ex], [None] * len(ex))},
+                 {"role": "assistant", "content": json.dumps({"labels": [lab for _, lab in ex]})}]
+    msgs.append({"role": "user", "content": _numbered(texts, tickers)})
+    return msgs
+
+
 def llm(texts: list[str], model: str = "qwen3.5:9b", tickers: list[str | None] | None = None,
-        examples: list[tuple[str, str]] = (), workers: int = 4) -> list[str]:
+        examples: list[tuple[str, str]] = (), batch: int = 20) -> list[str]:
     """Ask a local model through Ollama; temperature 0 and a JSON schema, as in the lecture.
     examples=[] is zero-shot, a few (text, label) pairs make it few-shot.
-    Answers that do not parse count as neutral (the bot then does nothing)."""
-    import requests
-    tickers = tickers or [None] * len(texts)
 
-    def one(args: tuple[str, str | None]) -> str:
-        text, ticker = args
-        r = requests.post(f"{OLLAMA}/api/chat", timeout=300, json={
-            "model": model, "messages": _messages(text, ticker, list(examples)), "stream": False,
-            "format": SCHEMA, "think": False, "options": {"temperature": 0}})
+    Ollama works on one request at a time for this model, and each request has a fixed cost,
+    so batch=20 puts 20 texts into one request (numbered list -> list of 20 labels).
+    batch=1 asks for every text on its own. If a batch answer does not have exactly one valid
+    label per text, that batch is asked again text by text. Single answers that do not parse
+    count as neutral (the bot then does nothing)."""
+    import requests
+    tickers = list(tickers) if tickers is not None else [None] * len(texts)
+    examples = list(examples)
+
+    def post(messages: list[dict], schema: dict, num_predict: int) -> str:
+        r = requests.post(f"{OLLAMA}/api/chat", timeout=600, json={
+            "model": model, "messages": messages, "stream": False, "format": schema, "think": False,
+            "options": {"temperature": 0, "num_ctx": 4096, "num_predict": num_predict}})
         r.raise_for_status()
+        return r.json()["message"]["content"]
+
+    def one(text: str, ticker: str | None) -> str:
         try:
-            label = json.loads(r.json()["message"]["content"])["sentiment"]
+            label = json.loads(post(_messages(text, ticker, examples), SCHEMA, 32))["sentiment"]
         except (KeyError, ValueError):
             return "neutral"
         return label if label in LABELS else "neutral"
 
-    with ThreadPoolExecutor(workers) as pool:
-        return list(pool.map(one, zip(texts, tickers)))
+    def many(ts: list[str], tks: list[str | None]) -> list[str]:
+        n = len(ts)
+        schema = {"type": "object", "required": ["labels"], "properties": {"labels": {
+            "type": "array", "items": {"type": "string", "enum": LABELS}, "minItems": n, "maxItems": n}}}
+        try:
+            labels = json.loads(post(_batch_messages(ts, tks, examples), schema, 8 * n + 32))["labels"]
+            if len(labels) == n and all(lab in LABELS for lab in labels):
+                return labels
+        except (KeyError, ValueError, TypeError):
+            pass
+        stats["fallback"] += 1
+        return [one(t, tk) for t, tk in zip(ts, tks)]
+
+    stats = {"fallback": 0}
+    if batch <= 1:
+        return [one(t, tk) for t, tk in zip(texts, tickers)]
+    out = []
+    for i in range(0, len(texts), batch):
+        out += many(texts[i:i + batch], tickers[i:i + batch])
+    if stats["fallback"]:
+        print(f"    {stats['fallback']} batch(es) had no valid answer and were asked text by text")
+    return out
 
 
 def to_signal(labels: list[str]) -> np.ndarray:

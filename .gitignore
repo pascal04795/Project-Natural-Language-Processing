@@ -227,8 +227,9 @@ MLTradingBot-main/
 
 # Personal GPU-PC tooling (USB transfer, setup/uninstall scripts) and its files
 pc/
-pc_bundle.zip
-results_from_pc.zip
+pc_bundle*.zip
+pc_update.zip
+results_from_pc*.zip
 
 # LaTeX build files
 report/*.aux
