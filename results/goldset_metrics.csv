@@ -1,0 +1,19 @@
+method,reference,n,accuracy,macro_f1
+finbert,consensus (both labelled the same),45,0.644,0.596
+finbert,person 1,100,0.44,0.42
+finbert,person 2,100,0.56,0.54
+llm-few_qwen3.5-9b_b20,consensus (both labelled the same),45,0.778,0.717
+llm-few_qwen3.5-9b_b20,person 1,100,0.56,0.527
+llm-few_qwen3.5-9b_b20,person 2,100,0.61,0.576
+llm-zero_qwen3.5-9b_b20,consensus (both labelled the same),45,0.689,0.62
+llm-zero_qwen3.5-9b_b20,person 1,100,0.55,0.525
+llm-zero_qwen3.5-9b_b20,person 2,100,0.56,0.524
+lm,consensus (both labelled the same),45,0.356,0.35
+lm,person 1,100,0.35,0.316
+lm,person 2,100,0.42,0.416
+nb,consensus (both labelled the same),45,0.356,0.276
+nb,person 1,100,0.38,0.28
+nb,person 2,100,0.33,0.257
+vader,consensus (both labelled the same),45,0.422,0.397
+vader,person 1,100,0.41,0.386
+vader,person 2,100,0.4,0.393

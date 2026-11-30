@@ -58,17 +58,30 @@ def score() -> None:
         return
     m = m.merge(resolved, on=["id", "ticker"], how="left")
     m["gold"] = m.gold.where(m.label_1 != m.label_2, m.label_1).astype(str).str.strip().str.lower()
-    if not m.gold.isin(LABELS).all():
-        sys.exit("some disagreements have no gold label yet")
+
+    # Reference labels the methods are measured against. Without resolved disagreements
+    # there is no full gold set: then the headlines both labelled the same way (consensus)
+    # are the reference, and each person's own labels are shown for comparison.
+    refs = {}
+    if m.gold.isin(LABELS).all():
+        refs["gold (disagreements resolved)"] = m.assign(ref=m.gold)
+    else:
+        print("disagreements not resolved: measuring against the consensus headlines instead")
+    refs["consensus (both labelled the same)"] = m[m.label_1 == m.label_2].assign(ref=m.label_1)
+    refs["person 1"] = m.assign(ref=m.label_1)
+    refs["person 2"] = m.assign(ref=m.label_2)
 
     rows = []
     for f in sorted((INTERIM / "predictions").glob("*.parquet")):
-        p = m.merge(pd.read_parquet(f), on=["id", "ticker"])
-        if len(p) < len(m):
-            print(f"skip {f.stem}: not all gold headlines classified")
-            continue
-        rows.append({"method": f.stem, "n": len(p), "accuracy": accuracy_score(p.gold, p.label),
-                     "macro_f1": f1_score(p.gold, p.label, average="macro")})
+        pred = pd.read_parquet(f)
+        for ref_name, r in refs.items():
+            p = r.merge(pred, on=["id", "ticker"])
+            if len(p) < len(r):
+                print(f"skip {f.stem}: not all gold headlines classified")
+                break
+            rows.append({"method": f.stem, "reference": ref_name, "n": len(p),
+                         "accuracy": accuracy_score(p.ref, p.label),
+                         "macro_f1": f1_score(p.ref, p.label, average="macro")})
     res = pd.DataFrame(rows).round(3)
     res.to_csv(ROOT / "results" / "goldset_metrics.csv", index=False)
     print(res.to_string(index=False))
