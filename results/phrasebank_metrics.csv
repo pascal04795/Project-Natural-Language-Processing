@@ -5,9 +5,9 @@ lexicon: Loughran-McDonald,all,968,0.579,0.469,0.8
 lexicon: Loughran-McDonald,all agree,459,0.606,0.468,0.8
 trained: Naive Bayes (TF-IDF),all,968,0.736,0.667,0.0
 trained: Naive Bayes (TF-IDF),all agree,459,0.874,0.833,0.0
-trained: FinBERT (saw PhraseBank in training),all,968,0.875,0.867,39.8
-trained: FinBERT (saw PhraseBank in training),all agree,459,0.965,0.952,39.8
-LLM: qwen3.5:9b zero-shot,all,968,0.826,0.831,574.9
-LLM: qwen3.5:9b zero-shot,all agree,459,0.954,0.952,574.9
-LLM: qwen3.5:9b few-shot,all,968,0.855,0.853,531.2
-LLM: qwen3.5:9b few-shot,all agree,459,0.974,0.969,531.2
+trained: FinBERT (saw PhraseBank in training),all,968,0.875,0.867,29.0
+trained: FinBERT (saw PhraseBank in training),all agree,459,0.965,0.952,29.0
+"LLM: qwen3.5:9b zero-shot, 20 per request",all,968,0.813,0.812,185.8
+"LLM: qwen3.5:9b zero-shot, 20 per request",all agree,459,0.928,0.924,185.8
+"LLM: qwen3.5:9b few-shot, 20 per request",all,968,0.826,0.826,133.9
+"LLM: qwen3.5:9b few-shot, 20 per request",all agree,459,0.952,0.948,133.9
