@@ -235,3 +235,6 @@ results_from_pc*.zip
 # Overleaf and presentation templates
 report/
 praesentation/
+# Our Overleaf template (zip from Overleaf, local only)
+Natural_Language_Processing*.zip
+Natural_Language_Processing/
