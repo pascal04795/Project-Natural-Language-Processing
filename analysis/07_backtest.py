@@ -145,7 +145,7 @@ def main() -> None:
 
     res = pd.DataFrame(rows)
     (ROOT / "results").mkdir(exist_ok=True)
-    res.round(4).to_csv(ROOT / "results" / "backtest_metrics.csv", index=False)
+    res.round(6).to_csv(ROOT / "results" / "backtest_metrics.csv", index=False)
     eq = pd.DataFrame({f"{m}|{h}": v for (m, h), v in curves.items()}, index=days[first:])
     eq.to_parquet(INTERIM / "equity_curves.parquet")
     pd.concat(all_trades).to_parquet(INTERIM / "trades.parquet")

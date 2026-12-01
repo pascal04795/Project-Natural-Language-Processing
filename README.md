@@ -74,6 +74,7 @@ The data is not in git (`data/` is ignored); each of us downloads it once. Perio
 | `06_classify.py [--methods ...]` | labels every headline with each method (cached, resumable); default: the fast methods vader, lm, nb |
 | `07_backtest.py` | 3/5/10-day holding periods, baselines, one-day-later robustness check |
 | `08_goldset.py score` | agreement on our gold set (Cohen's kappa) and every method against it. The sample in `goldset/` is drawn already: **do not run `make` again** |
+| `09_report_assets.py` | figures and LaTeX tables for the report → `report/abbildungen/`, `report/tabellen/` (German number format; `report/` stays local, it is not in git); rerun after any new result |
 
 Settings shared by all scripts (period, horizons, benchmarks) are in `analysis/common.py`. Results land in `results/` (versioned), everything else in `data/` (not versioned).
 

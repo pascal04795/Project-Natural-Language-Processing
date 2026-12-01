@@ -231,18 +231,7 @@ pc_bundle*.zip
 pc_update.zip
 results_from_pc*.zip
 
-# LaTeX build files
-report/*.aux
-report/*.bbl
-report/*.bcf
-report/*.blg
-report/*.fdb_latexmk
-report/*.fls
-report/*.lof
-report/*.log
-report/*.lot
-report/*.out
-report/*.run.xml
-report/*.synctex.gz
-report/*.toc
-report/main.pdf
+# Report drafts and presentation: local only, we copy from them into our own
+# Overleaf and presentation templates
+report/
+praesentation/
